@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Commandes">
+<meta name="theme-color" content="#2d6a3f">
+<title>Commandes</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Commandes Récolte","short_name":"Commandes","start_url":".","display":"standalone","background_color":"#f4f1ea","theme_color":"#2d6a3f","icons":[{"src":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj48cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgZmlsbD0iIzJkNmEzZiIvPjx0ZXh0IHg9Ijk2IiB5PSIxMjAiIGZvbnQtc2l6ZT0iMTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSI+8J+TpDwvdGV4dD48L3N2Zz4=","sizes":"192x192","type":"image/svg+xml"}]}'>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --vert: #2d6a3f;
+  --vert-clair: #4a8f5c;
+  --vert-pale: #e8f0e9;
+  --rouge: #b83a3a;
+  --rouge-pale: #f4e3e3;
+  --or: #d4a437;
+  --or-pale: #faf3e0;
+  --bleu: #2c5d8f;
+  --bleu-pale: #e3edf6;
+  --gris-1: #f4f1ea;
+  --gris-2: #e8e3d6;
+  --gris-3: #a8a294;
+  --gris-4: #5a554a;
+  --noir: #2a2820;
+  --ombre: 0 2px 6px rgba(0,0,0,0.08);
+  --ombre-fort: 0 6px 18px rgba(0,0,0,0.15);
+}
+html { font-size: 17px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  background: var(--gris-1);
+  color: var(--noir);
+  min-height: 100vh;
+  padding-bottom: 100px;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+.app-header {
+  background: linear-gradient(135deg, var(--vert) 0%, var(--vert-clair) 100%);
+  color: white;
+  padding: max(env(safe-area-inset-top), 14px) 18px 14px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: var(--ombre);
+}
+.app-header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.app-header .sous-titre {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+/* === NAVIGATION BOTTOM === */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1px solid var(--gris-2);
+  display: flex;
+  padding: 8px 4px max(env(safe-area-inset-bottom), 8px);
+  z-index: 100;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+}
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 8px 4px;
+  font-size: 0.7rem;
+  color: var(--gris-3);
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.nav-btn .icon { font-size: 1.4rem; }
+.nav-btn.actif { color: var(--vert); background: var(--vert-pale); }
+.nav-btn:active { transform: scale(0.95); }
+
+/* === SECTIONS === */
+.section { display: none; padding: 16px 14px; }
+.section.actif { display: block; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.titre-section {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--gris-4);
+  font-weight: 700;
+  margin: 18px 4px 10px;
+}
+.titre-section:first-child { margin-top: 4px; }
+
+.carte {
+  background: white;
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: var(--ombre);
+  margin-bottom: 12px;
+}
+
+/* === BOUTONS === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.15s;
+  font-family: inherit;
+  min-height: 50px;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.btn:active { transform: scale(0.97); }
+.btn-vert { background: var(--vert); color: white; }
+.btn-vert:active { background: var(--vert-clair); }
+.btn-rouge { background: var(--rouge); color: white; }
+.btn-or { background: var(--or); color: var(--noir); }
+.btn-bleu { background: var(--bleu); color: white; }
+.btn-gris { background: var(--gris-2); color: var(--noir); }
+.btn-grand { padding: 18px 20px; font-size: 1.1rem; min-height: 60px; }
+.btn-petit { padding: 8px 14px; min-height: 36px; font-size: 0.85rem; width: auto; margin-bottom: 0; }
+
+/* === FORMULAIRES === */
+input, select, textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 2px solid var(--gris-2);
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: white;
+  color: var(--noir);
+  -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--vert);
+}
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gris-4);
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+label:first-child { margin-top: 0; }
+
+/* === CHIPS CLIENTS === */
+.chips-clients {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.chip-client {
+  padding: 10px 14px;
+  border-radius: 22px;
+  border: 2px solid var(--gris-2);
+  background: white;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chip-client.pro {
+  border-color: var(--bleu);
+  background: var(--bleu-pale);
+  color: var(--bleu);
+}
+.chip-client.actif {
+  background: var(--vert);
+  border-color: var(--vert);
+  color: white;
+}
+.chip-client.pro.actif {
+  background: var(--bleu);
+  border-color: var(--bleu);
+  color: white;
+}
+.chip-client .badge-pro {
+  background: var(--bleu);
+  color: white;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+.chip-client.actif .badge-pro { background: white; color: var(--bleu); }
+
+.tabs-client {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: var(--gris-1);
+  padding: 4px;
+  border-radius: 10px;
+}
+.tab-client {
+  flex: 1;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--gris-4);
+  border: none;
+  background: transparent;
+  font-family: inherit;
+}
+.tab-client.actif {
+  background: white;
+  color: var(--noir);
+  box-shadow: var(--ombre);
+}
+
+/* === LIGNE PRODUIT (saisie commande) === */
+.ligne-produit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: var(--gris-1);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.ligne-produit .nom {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.ligne-produit .nom .prix-unit {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--gris-4);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.ligne-produit.actif {
+  background: var(--vert-pale);
+  border: 2px solid var(--vert);
+}
+.qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.qty-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: white;
+  color: var(--vert);
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--ombre);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+}
+.qty-btn:active { transform: scale(0.9); }
+.qty-btn.moins { color: var(--rouge); }
+.qty-input {
+  width: 60px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 2px solid var(--gris-2);
+  border-radius: 8px;
+  background: white;
+}
+.qty-unit {
+  font-size: 0.78rem;
+  color: var(--gris-4);
+  font-weight: 600;
+  min-width: 24px;
+}
+
+/* === RÉCAP COMMANDE === */
+.recap {
+  background: var(--vert-pale);
+  border: 2px solid var(--vert);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 14px;
+}
+.recap-titre {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--vert);
+  margin-bottom: 10px;
+}
+.recap-ligne {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  font-size: 0.92rem;
+}
+.recap-total {
+  border-top: 2px solid var(--vert);
+  margin-top: 8px;
+  padding-top: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* === CARTES COMMANDE === */
+.cmd-carte {
+  background: white;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--ombre);
+  border-left: 5px solid var(--gris-2);
+}
+.cmd-carte.statut-prepa { border-left-color: var(--or); }
+.cmd-carte.statut-prete { border-left-color: var(--vert); }
+.cmd-carte.statut-livre { border-left-color: var(--gris-3); opacity: 0.85; }
+.cmd-en-tete {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.cmd-client {
+  font-size: 1.05rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cmd-client .badge-pro-mini {
+  background: var(--bleu);
+  color: white;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.cmd-date {
+  font-size: 0.85rem;
+  color: var(--gris-4);
+  white-space: nowrap;
+}
+.cmd-lignes {
+  font-size: 0.9rem;
+  color: var(--gris-4);
+  line-height: 1.5;
+  padding: 6px 0;
+}
+.cmd-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.cmd-actions .btn-petit { flex: 1; min-width: 90px; }
+.cmd-bas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gris-2);
+}
+.cmd-total { font-size: 1.05rem; font-weight: 700; color: var(--vert); }
+
+.statut-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+.statut-pill.prepa { background: var(--or-pale); color: #8a6a14; }
+.statut-pill.prete { background: var(--vert-pale); color: var(--vert); }
+.statut-pill.livre { background: var(--gris-2); color: var(--gris-4); }
+.statut-pill.paye { background: var(--vert-pale); color: var(--vert); }
+.statut-pill.impaye { background: var(--rouge-pale); color: var(--rouge); }
+
+/* === PANIER DU JOUR === */
+.panier-jour {
+  background: linear-gradient(135deg, var(--vert) 0%, var(--vert-clair) 100%);
+  color: white;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 12px;
+  box-shadow: var(--ombre-fort);
+}
+.panier-jour-date {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.panier-jour-meta {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 14px;
+}
+.panier-ligne-agg {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.18);
+  font-size: 1rem;
+}
+.panier-ligne-agg:last-child { border-bottom: none; }
+.panier-ligne-agg .nom-prod { font-weight: 600; }
+.panier-ligne-agg .qty-prod { font-weight: 700; font-size: 1.1rem; }
+.panier-total-jour {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid rgba(255,255,255,0.3);
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* === FILTRES DATES === */
+.filtres-dates {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 4px 0;
+}
+.filtre-date {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  background: white;
+  border: 2px solid var(--gris-2);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--noir);
+}
+.filtre-date.actif { background: var(--vert); border-color: var(--vert); color: white; }
+
+/* === CATALOGUE === */
+.catalogue-item {
+  background: white;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--ombre);
+}
+.catalogue-item .nom-cat {
+  flex: 1;
+  font-weight: 600;
+}
+.catalogue-item .nom-cat .type-mini {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--gris-4);
+  font-weight: 500;
+  margin-top: 2px;
+}
+.catalogue-prix {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+.prix-input-mini {
+  width: 70px;
+  padding: 6px 8px;
+  font-size: 0.85rem;
+  text-align: right;
+  font-weight: 600;
+}
+.prix-label {
+  font-size: 0.7rem;
+  color: var(--gris-4);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* === MODALES === */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 200;
+  animation: fadeIn 0.2s;
+}
+.modal-overlay.actif { display: flex; }
+.modal {
+  background: white;
+  border-radius: 18px 18px 0 0;
+  padding: 20px 18px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding-bottom: max(env(safe-area-inset-bottom), 20px);
+  animation: slideUp 0.25s;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+.modal h2 {
+  font-size: 1.2rem;
+  margin-bottom: 14px;
+  color: var(--vert);
+}
+
+/* === DIVERS === */
+.vide {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--gris-3);
+  font-size: 0.95rem;
+}
+.vide .icon-vide { font-size: 3rem; margin-bottom: 8px; opacity: 0.6; }
+
+.toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--noir);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  z-index: 300;
+  box-shadow: var(--ombre-fort);
+  animation: toastIn 0.25s;
+}
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.delete-btn {
+  background: none;
+  border: none;
+  color: var(--rouge);
+  font-size: 1.4rem;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+.compteur {
+  background: var(--rouge);
+  color: white;
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 10px;
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  font-weight: 700;
+}
+.nav-btn { position: relative; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1 id="titre-page">📋 Commandes</h1>
+  <div class="sous-titre" id="sous-titre">Saisie rapide depuis le champ</div>
+</header>
+
+<!-- ========== SECTION : NOUVELLE COMMANDE ========== -->
+<section id="sec-nouvelle" class="section actif">
+  <div class="carte">
+    <label>👤 CLIENT <span style="color:var(--gris-3); font-weight:500;">(facultatif)</span></label>
+    <input type="text" id="nouveau-nom" placeholder="Nom du client (ou laisse vide)" autocomplete="off">
+    <input type="tel" id="nouveau-tel" placeholder="📞 Téléphone (optionnel)" autocomplete="off" style="margin-top:8px;">
+    <div id="zone-clients" style="margin-top:12px;"></div>
+    <div id="client-choisi" style="display:none; margin-top:10px; padding:10px; background:var(--vert-pale); border-radius:10px; font-weight:600;"></div>
+  </div>
+
+  <div class="carte">
+    <label>📅 DATE DE RETRAIT / LIVRAISON</label>
+    <div class="row" style="margin-bottom:8px;">
+      <button class="btn btn-gris btn-petit" onclick="setDateRetrait('today')">Aujourd'hui</button>
+      <button class="btn btn-gris btn-petit" onclick="setDateRetrait('tomorrow')">Demain</button>
+      <button class="btn btn-gris btn-petit" onclick="setDateRetrait('+2')">+2 j</button>
+    </div>
+    <input type="date" id="date-retrait">
+  </div>
+
+  <div class="carte">
+    <label>🛒 PRODUITS</label>
+    <div id="zone-produits"></div>
+  </div>
+
+  <div id="recap-zone"></div>
+
+  <button class="btn btn-vert btn-grand" onclick="validerCommande()" style="margin-top:14px;">
+    ✓ Valider la commande
+  </button>
+  <button class="btn btn-gris btn-petit" onclick="annulerCommande()" style="margin-top:4px; width:100%;">
+    Annuler
+  </button>
+</section>
+
+<!-- ========== SECTION : PANIER DU JOUR ========== -->
+<section id="sec-panier" class="section">
+  <h2 class="titre-section">📦 À préparer par jour</h2>
+  <div id="zone-panier"></div>
+</section>
+
+<!-- ========== SECTION : COMMANDES ========== -->
+<section id="sec-commandes" class="section">
+  <h2 class="titre-section">📋 Toutes les commandes</h2>
+  <div class="filtres-dates" id="filtres-dates"></div>
+  <div id="zone-commandes"></div>
+</section>
+
+<!-- ========== SECTION : CLIENTS ========== -->
+<section id="sec-clients" class="section">
+  <h2 class="titre-section">⭐ Clients favoris</h2>
+  <button class="btn btn-vert btn-petit" onclick="ouvrirModalClient('favori')" style="margin-bottom:10px; width:auto;">
+    + Ajouter un client
+  </button>
+  <div id="zone-favoris"></div>
+
+  <h2 class="titre-section">🏪 Clients pros</h2>
+  <button class="btn btn-bleu btn-petit" onclick="ouvrirModalClient('pro')" style="margin-bottom:10px; width:auto;">
+    + Ajouter un pro
+  </button>
+  <div id="zone-pros"></div>
+</section>
+
+<!-- ========== SECTION : CATALOGUE ========== -->
+<section id="sec-catalogue" class="section">
+  <h2 class="titre-section">🌿 Asperges</h2>
+  <div id="zone-cat-asperges"></div>
+
+  <h2 class="titre-section">🍓 Fraises</h2>
+  <button class="btn btn-rouge btn-petit" onclick="ouvrirModalProduit('fraise')" style="margin-bottom:10px; width:auto;">
+    + Ajouter un format de fraise
+  </button>
+  <div id="zone-cat-fraises"></div>
+
+  <h2 class="titre-section">⚙️ Outils</h2>
+  <button class="btn btn-gris" onclick="exportData()">📤 Exporter mes données</button>
+  <button class="btn btn-gris" onclick="importData()">📥 Importer des données</button>
+  <button class="btn btn-rouge" onclick="resetData()">🗑️ Tout effacer</button>
+</section>
+
+<!-- ========== NAVIGATION ========== -->
+<nav class="bottom-nav">
+  <button class="nav-btn actif" data-sec="nouvelle">
+    <span class="icon">✏️</span><span>Nouvelle</span>
+  </button>
+  <button class="nav-btn" data-sec="panier">
+    <span class="icon">📦</span><span>Panier</span>
+  </button>
+  <button class="nav-btn" data-sec="commandes">
+    <span class="icon">📋</span><span>Commandes</span>
+    <span class="compteur" id="compteur-cmd" style="display:none;">0</span>
+  </button>
+  <button class="nav-btn" data-sec="clients">
+    <span class="icon">👥</span><span>Clients</span>
+  </button>
+  <button class="nav-btn" data-sec="catalogue">
+    <span class="icon">🌿</span><span>Produits</span>
+  </button>
+</nav>
+
+<!-- ========== MODAL CLIENT ========== -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <h2 id="modal-client-titre">Nouveau client</h2>
+    <label>Nom</label>
+    <input type="text" id="modal-client-nom" placeholder="Mme Martin / Carrefour Contact...">
+    <label>Téléphone (optionnel)</label>
+    <input type="tel" id="modal-client-tel" placeholder="06 12 34 56 78">
+    <div id="modal-pro-extra" style="display:none;">
+      <label>Adresse (optionnel)</label>
+      <input type="text" id="modal-client-adresse" placeholder="Rue, ville">
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-gris" onclick="fermerModal('modal-client')">Annuler</button>
+      <button class="btn btn-vert" onclick="validerModalClient()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL PRODUIT ========== -->
+<div class="modal-overlay" id="modal-produit">
+  <div class="modal">
+    <h2>Nouveau format de fraise</h2>
+    <label>Nom du format</label>
+    <input type="text" id="modal-prod-nom" placeholder="Barquette 750g, Plateau 4kg...">
+    <label>Prix particulier (€)</label>
+    <input type="number" id="modal-prod-prix-part" step="0.10" placeholder="3.50">
+    <label>Prix pro (€)</label>
+    <input type="number" id="modal-prod-prix-pro" step="0.10" placeholder="3.00">
+    <div class="row" style="margin-top:14px;">
+      <button class="btn btn-gris" onclick="fermerModal('modal-produit')">Annuler</button>
+      <button class="btn btn-rouge" onclick="validerModalProduit()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL ÉDITION COMMANDE ========== -->
+<div class="modal-overlay" id="modal-edit-cmd">
+  <div class="modal">
+    <h2>Détail de la commande</h2>
+    <div id="modal-edit-contenu"></div>
+    <button class="btn btn-gris" onclick="fermerModal('modal-edit-cmd')" style="margin-top:14px;">Fermer</button>
+  </div>
+</div>
+
+<script>
+// ============ ÉTAT DE L'APPLICATION ============
+const STORAGE_KEY = 'commandes_app_v1';
+
+const defaultState = {
+  produits: [
+    { id: 'asp_grosses',  type: 'asperge', nom: 'Grosses',  unite: 'kg', prixPart: 12, prixPro: 10 },
+    { id: 'asp_moyennes', type: 'asperge', nom: 'Moyennes', unite: 'kg', prixPart: 10, prixPro: 8 },
+    { id: 'asp_courtes',  type: 'asperge', nom: 'Courtes',  unite: 'kg', prixPart: 7,  prixPro: 5.5 },
+    { id: 'asp_tetes',    type: 'asperge', nom: 'Têtes',    unite: 'kg', prixPart: 6,  prixPro: 4.5 },
+    { id: 'asp_balai',    type: 'asperge', nom: 'Balai',    unite: 'kg', prixPart: 5,  prixPro: 4 },
+    { id: 'fra_250',      type: 'fraise',  nom: 'Barquette 250g', unite: 'pc', prixPart: 2.5, prixPro: 2 },
+    { id: 'fra_500',      type: 'fraise',  nom: 'Barquette 500g', unite: 'pc', prixPart: 4.5, prixPro: 3.8 },
+  ],
+  clients: [
+    { id: 'pro_carrefour_neuvy', nom: 'Carrefour Contact Neuvy-sur-Barangeon', type: 'pro', tel: '', adresse: 'Neuvy-sur-Barangeon' },
+    { id: 'pro_proxy_chaumont',  nom: 'Proxy Chaumont-sur-Tharonne',           type: 'pro', tel: '', adresse: 'Chaumont-sur-Tharonne' },
+    { id: 'pro_epicerie_lamotte', nom: 'Épicerie Lamotte-Beuvron',             type: 'pro', tel: '', adresse: 'Lamotte-Beuvron' },
+  ],
+  commandes: [],
+  brouillon: null,
+};
+
+let state = chargerState();
+
+function chargerState() {
+  try {
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (!s) return JSON.parse(JSON.stringify(defaultState));
+    const data = JSON.parse(s);
+    // Merge avec defaults pour assurer la présence des champs
+    return {
+      produits: data.produits && data.produits.length ? data.produits : defaultState.produits,
+      clients: data.clients && data.clients.length ? data.clients : defaultState.clients,
+      commandes: data.commandes || [],
+      brouillon: data.brouillon || null,
+    };
+  } catch (e) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function sauverState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    toast('⚠️ Erreur sauvegarde');
+  }
+}
+
+// ============ BROUILLON COMMANDE EN COURS ============
+let brouillon = state.brouillon || {
+  clientId: null,
+  clientNom: null,
+  clientType: 'particulier',
+  dateRetrait: null,
+  lignes: {},  // { produitId: { qty, prixUnit } }
+};
+
+function sauverBrouillon() {
+  state.brouillon = brouillon;
+  sauverState();
+}
+
+// ============ NAVIGATION ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('actif'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('actif'));
+    btn.classList.add('actif');
+    const sec = btn.dataset.sec;
+    document.getElementById('sec-' + sec).classList.add('actif');
+    majTitrePage(sec);
+    if (sec === 'panier') renderPanier();
+    if (sec === 'commandes') renderCommandes();
+    if (sec === 'clients') renderClients();
+    if (sec === 'catalogue') renderCatalogue();
+  });
+});
+
+function majTitrePage(sec) {
+  const titres = {
+    nouvelle:  ['📋 Nouvelle commande', 'Saisie rapide depuis le champ'],
+    panier:    ['📦 Panier du jour',    'À préparer pour chaque date'],
+    commandes: ['📋 Commandes',         'Historique et suivi'],
+    clients:   ['👥 Clients',           'Favoris et pros'],
+    catalogue: ['🌿 Produits & prix',   'Asperges et fraises'],
+  };
+  const [t, st] = titres[sec] || titres.nouvelle;
+  document.getElementById('titre-page').textContent = t;
+  document.getElementById('sous-titre').textContent = st;
+}
+
+// (Plus de tabs : champ nom + chips toujours visibles ensemble)
+
+function renderChipsClients() {
+  const zone = document.getElementById('zone-clients');
+  const favs = state.clients.filter(c => c.type !== 'pro');
+  const pros = state.clients.filter(c => c.type === 'pro');
+  if (!favs.length && !pros.length) {
+    zone.innerHTML = '';
+    return;
+  }
+  let html = '';
+  if (favs.length) {
+    html += '<div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--gris-4); font-weight:700; margin-bottom:6px;">⭐ Favoris</div>';
+    html += '<div class="chips-clients">' + favs.map(c => {
+      const actif = brouillon.clientId === c.id ? 'actif' : '';
+      return `<button class="chip-client ${actif}" onclick="choisirClient('${c.id}')">${escapeHtml(c.nom)}</button>`;
+    }).join('') + '</div>';
+  }
+  if (pros.length) {
+    html += '<div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--gris-4); font-weight:700; margin:10px 0 6px;">🏪 Pros</div>';
+    html += '<div class="chips-clients">' + pros.map(c => {
+      const actif = brouillon.clientId === c.id ? 'actif' : '';
+      return `<button class="chip-client pro ${actif}" onclick="choisirClient('${c.id}')">${escapeHtml(c.nom)}<span class="badge-pro">PRO</span></button>`;
+    }).join('') + '</div>';
+  }
+  zone.innerHTML = html;
+}
+
+function choisirClient(id) {
+  const c = state.clients.find(c => c.id === id);
+  if (!c) return;
+  brouillon.clientId = c.id;
+  brouillon.clientNom = c.nom;
+  brouillon.clientType = c.type === 'pro' ? 'pro' : 'particulier';
+  // Vide le champ nom libre puisqu'un favori a été choisi
+  document.getElementById('nouveau-nom').value = '';
+  document.getElementById('nouveau-tel').value = c.tel || '';
+  // Met à jour les prix unitaires des lignes existantes
+  Object.keys(brouillon.lignes).forEach(pid => {
+    const p = state.produits.find(p => p.id === pid);
+    if (p) brouillon.lignes[pid].prixUnit = brouillon.clientType === 'pro' ? p.prixPro : p.prixPart;
+  });
+  sauverBrouillon();
+  renderChipsClients();
+  renderProduits();
+  renderRecap();
+  afficherClientChoisi();
+}
+
+function afficherClientChoisi() {
+  const z = document.getElementById('client-choisi');
+  if (brouillon.clientId || brouillon.clientNom) {
+    const txt = brouillon.clientNom || '';
+    const badge = brouillon.clientType === 'pro' ? ' 🏪 (prix pro)' : '';
+    z.innerHTML = '✓ ' + escapeHtml(txt) + badge;
+    z.style.display = 'block';
+  } else {
+    z.style.display = 'none';
+  }
+}
+
+document.getElementById('nouveau-nom').addEventListener('input', e => {
+  const nom = e.target.value.trim();
+  brouillon.clientId = null;
+  brouillon.clientNom = nom || null;
+  brouillon.clientType = 'particulier';
+  // Recalcule les prix particuliers
+  Object.keys(brouillon.lignes).forEach(pid => {
+    const p = state.produits.find(p => p.id === pid);
+    if (p) brouillon.lignes[pid].prixUnit = p.prixPart;
+  });
+  sauverBrouillon();
+  renderChipsClients();  // pour désactiver le favori sélectionné
+  renderRecap();
+  afficherClientChoisi();
+});
+
+// ============ DATE DE RETRAIT ============
+function setDateRetrait(quand) {
+  const d = new Date();
+  if (quand === 'tomorrow') d.setDate(d.getDate() + 1);
+  if (quand === '+2') d.setDate(d.getDate() + 2);
+  const iso = d.toISOString().slice(0, 10);
+  document.getElementById('date-retrait').value = iso;
+  brouillon.dateRetrait = iso;
+  sauverBrouillon();
+}
+document.getElementById('date-retrait').addEventListener('change', e => {
+  brouillon.dateRetrait = e.target.value || null;
+  sauverBrouillon();
+});
+
+// ============ PRODUITS (saisie commande) ============
+function renderProduits() {
+  const zone = document.getElementById('zone-produits');
+  const html = state.produits.map(p => {
+    const ligne = brouillon.lignes[p.id];
+    const qty = ligne ? ligne.qty : 0;
+    const prix = brouillon.clientType === 'pro' ? p.prixPro : p.prixPart;
+    const actif = qty > 0 ? 'actif' : '';
+    const icon = p.type === 'asperge' ? '🌿' : '🍓';
+    return `
+      <div class="ligne-produit ${actif}">
+        <div class="nom">${icon} ${escapeHtml(p.nom)}<span class="prix-unit">${prix.toFixed(2)} €/${p.unite}</span></div>
+        <div class="qty-ctrl">
+          <button class="qty-btn moins" onclick="changeQty('${p.id}', -1)">−</button>
+          <input type="number" class="qty-input" min="0" step="${p.unite === 'kg' ? '0.5' : '1'}" value="${qty}" onchange="setQty('${p.id}', this.value)">
+          <button class="qty-btn" onclick="changeQty('${p.id}', 1)">+</button>
+        </div>
+        <span class="qty-unit">${p.unite}</span>
+      </div>`;
+  }).join('');
+  zone.innerHTML = html;
+}
+
+function changeQty(produitId, delta) {
+  const p = state.produits.find(p => p.id === produitId);
+  if (!p) return;
+  const step = p.unite === 'kg' ? 0.5 : 1;
+  const ligne = brouillon.lignes[produitId] || { qty: 0, prixUnit: brouillon.clientType === 'pro' ? p.prixPro : p.prixPart };
+  ligne.qty = Math.max(0, +(ligne.qty + delta * step).toFixed(2));
+  ligne.prixUnit = brouillon.clientType === 'pro' ? p.prixPro : p.prixPart;
+  if (ligne.qty === 0) delete brouillon.lignes[produitId];
+  else brouillon.lignes[produitId] = ligne;
+  sauverBrouillon();
+  renderProduits();
+  renderRecap();
+}
+
+function setQty(produitId, val) {
+  const p = state.produits.find(p => p.id === produitId);
+  if (!p) return;
+  const v = parseFloat(val) || 0;
+  if (v <= 0) {
+    delete brouillon.lignes[produitId];
+  } else {
+    brouillon.lignes[produitId] = {
+      qty: v,
+      prixUnit: brouillon.clientType === 'pro' ? p.prixPro : p.prixPart
+    };
+  }
+  sauverBrouillon();
+  renderProduits();
+  renderRecap();
+}
+
+// ============ RÉCAP ============
+function renderRecap() {
+  const zone = document.getElementById('recap-zone');
+  const ids = Object.keys(brouillon.lignes);
+  if (!ids.length) { zone.innerHTML = ''; return; }
+  let total = 0;
+  const lignes = ids.map(id => {
+    const p = state.produits.find(p => p.id === id);
+    const l = brouillon.lignes[id];
+    if (!p) return '';
+    const sousTotal = l.qty * l.prixUnit;
+    total += sousTotal;
+    return `<div class="recap-ligne">
+      <span>${escapeHtml(p.nom)} — ${l.qty} ${p.unite}</span>
+      <span>${sousTotal.toFixed(2)} €</span>
+    </div>`;
+  }).join('');
+  zone.innerHTML = `<div class="recap">
+    <div class="recap-titre">Récapitulatif</div>
+    ${lignes}
+    <div class="recap-total"><span>Total</span><span>${total.toFixed(2)} €</span></div>
+  </div>`;
+}
+
+// ============ VALIDATION COMMANDE ============
+function validerCommande() {
+  // Récupère le nom tapé en libre si pas de favori choisi
+  if (!brouillon.clientId) {
+    const nomLibre = document.getElementById('nouveau-nom').value.trim();
+    brouillon.clientNom = nomLibre || 'Sans nom';
+    brouillon.clientType = 'particulier';
+  }
+  if (!brouillon.dateRetrait) { toast('⚠️ Indique la date de retrait'); return; }
+  if (!Object.keys(brouillon.lignes).length) { toast('⚠️ Ajoute au moins un produit'); return; }
+
+  const tel = document.getElementById('nouveau-tel').value.trim();
+
+  let total = 0;
+  const lignesArr = Object.entries(brouillon.lignes).map(([pid, l]) => {
+    const p = state.produits.find(p => p.id === pid);
+    total += l.qty * l.prixUnit;
+    return {
+      produitId: pid,
+      produitNom: p ? p.nom : '?',
+      unite: p ? p.unite : '',
+      qty: l.qty,
+      prixUnit: l.prixUnit,
+    };
+  });
+
+  const cmd = {
+    id: 'cmd_' + Date.now(),
+    creeLe: new Date().toISOString(),
+    clientId: brouillon.clientId,
+    clientNom: brouillon.clientNom,
+    clientType: brouillon.clientType,
+    clientTel: tel || null,
+    dateRetrait: brouillon.dateRetrait,
+    lignes: lignesArr,
+    total: +total.toFixed(2),
+    statut: 'prepa',  // prepa, prete, livre
+    paye: false,
+  };
+
+  state.commandes.unshift(cmd);
+  // Reset brouillon
+  brouillon = { clientId: null, clientNom: null, clientType: 'particulier', dateRetrait: null, lignes: {} };
+  state.brouillon = null;
+  sauverState();
+  resetFormulaireSaisie();
+  toast('✓ Commande enregistrée');
+  majCompteur();
+  // Aller sur le panier
+  document.querySelector('[data-sec="panier"]').click();
+}
+
+function annulerCommande() {
+  if (!Object.keys(brouillon.lignes).length && !brouillon.clientNom) return;
+  if (!confirm('Annuler la saisie en cours ?')) return;
+  brouillon = { clientId: null, clientNom: null, clientType: 'particulier', dateRetrait: null, lignes: {} };
+  state.brouillon = null;
+  sauverState();
+  resetFormulaireSaisie();
+  toast('Saisie annulée');
+}
+
+function resetFormulaireSaisie() {
+  document.getElementById('nouveau-nom').value = '';
+  document.getElementById('nouveau-tel').value = '';
+  document.getElementById('date-retrait').value = '';
+  renderChipsClients();
+  renderProduits();
+  renderRecap();
+  afficherClientChoisi();
+}
+
+// ============ PANIER DU JOUR (agrégation) ============
+function renderPanier() {
+  const zone = document.getElementById('zone-panier');
+  // Garde uniquement les commandes pas livrées
+  const cmds = state.commandes.filter(c => c.statut !== 'livre');
+  if (!cmds.length) {
+    zone.innerHTML = '<div class="vide"><div class="icon-vide">📦</div>Aucune commande en cours.<br>Toutes les commandes ont été livrées !</div>';
+    return;
+  }
+  // Groupe par date
+  const parDate = {};
+  cmds.forEach(c => {
+    if (!parDate[c.dateRetrait]) parDate[c.dateRetrait] = [];
+    parDate[c.dateRetrait].push(c);
+  });
+  const dates = Object.keys(parDate).sort();
+
+  zone.innerHTML = dates.map(date => {
+    const liste = parDate[date];
+    // Agrège par produit
+    const agg = {};
+    let totalCA = 0;
+    liste.forEach(c => {
+      totalCA += c.total;
+      c.lignes.forEach(l => {
+        if (!agg[l.produitId]) agg[l.produitId] = { nom: l.produitNom, unite: l.unite, qty: 0 };
+        agg[l.produitId].qty += l.qty;
+      });
+    });
+    const lignesAgg = Object.values(agg).map(a =>
+      `<div class="panier-ligne-agg"><span class="nom-prod">${escapeHtml(a.nom)}</span><span class="qty-prod">${a.qty} ${a.unite}</span></div>`
+    ).join('');
+    return `
+      <div class="panier-jour">
+        <div class="panier-jour-date">📅 ${formatDateHumaine(date)}</div>
+        <div class="panier-jour-meta">${liste.length} commande${liste.length>1?'s':''} • ${liste.length} client${liste.length>1?'s':''}</div>
+        ${lignesAgg}
+        <div class="panier-total-jour"><span>Total CA</span><span>${totalCA.toFixed(2)} €</span></div>
+      </div>`;
+  }).join('');
+}
+
+// ============ COMMANDES (liste détaillée) ============
+let filtreDate = 'toutes';
+
+function renderCommandes() {
+  // Filtres dates
+  const dates = [...new Set(state.commandes.map(c => c.dateRetrait))].sort();
+  const f = document.getElementById('filtres-dates');
+  f.innerHTML = '<button class="filtre-date ' + (filtreDate==='toutes'?'actif':'') + '" onclick="setFiltreDate(\'toutes\')">Toutes</button>' +
+    dates.map(d => `<button class="filtre-date ${filtreDate===d?'actif':''}" onclick="setFiltreDate('${d}')">${formatDateCourte(d)}</button>`).join('');
+
+  const zone = document.getElementById('zone-commandes');
+  let cmds = state.commandes;
+  if (filtreDate !== 'toutes') cmds = cmds.filter(c => c.dateRetrait === filtreDate);
+
+  if (!cmds.length) {
+    zone.innerHTML = '<div class="vide"><div class="icon-vide">📋</div>Aucune commande pour cette date.</div>';
+    return;
+  }
+
+  zone.innerHTML = cmds.map(c => {
+    const lignesTxt = c.lignes.map(l => `${l.qty} ${l.unite} ${escapeHtml(l.produitNom)}`).join(' • ');
+    const badgePro = c.clientType === 'pro' ? '<span class="badge-pro-mini">PRO</span>' : '';
+    const statutPill = c.statut === 'prepa' ? '<span class="statut-pill prepa">À préparer</span>'
+                     : c.statut === 'prete' ? '<span class="statut-pill prete">Prête</span>'
+                     : '<span class="statut-pill livre">Livrée</span>';
+    const payePill = c.paye ? '<span class="statut-pill paye">✓ Payée</span>' : '<span class="statut-pill impaye">Non payée</span>';
+
+    let actions = '';
+    if (c.statut === 'prepa') actions += `<button class="btn btn-or btn-petit" onclick="changerStatut('${c.id}','prete')">→ Prête</button>`;
+    if (c.statut === 'prete') actions += `<button class="btn btn-vert btn-petit" onclick="changerStatut('${c.id}','livre')">→ Livrée</button>`;
+    if (c.statut === 'livre' && !c.paye) actions += `<button class="btn btn-vert btn-petit" onclick="togglePaye('${c.id}')">✓ Marquer payée</button>`;
+    if (c.paye) actions += `<button class="btn btn-gris btn-petit" onclick="togglePaye('${c.id}')">↺ Non payée</button>`;
+    actions += `<button class="btn btn-gris btn-petit" onclick="voirDetail('${c.id}')">Détail</button>`;
+    actions += `<button class="btn btn-rouge btn-petit" onclick="supprimerCmd('${c.id}')">🗑️</button>`;
+
+    return `
+      <div class="cmd-carte statut-${c.statut}">
+        <div class="cmd-en-tete">
+          <div class="cmd-client">${escapeHtml(c.clientNom)} ${badgePro}</div>
+          <div class="cmd-date">${formatDateCourte(c.dateRetrait)}</div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;">${statutPill} ${payePill}</div>
+        <div class="cmd-lignes">${lignesTxt}</div>
+        <div class="cmd-bas">
+          <div class="cmd-total">${c.total.toFixed(2)} €</div>
+          ${c.clientTel ? `<a href="tel:${c.clientTel}" class="btn-petit btn btn-bleu" style="width:auto;">📞</a>` : ''}
+        </div>
+        <div class="cmd-actions">${actions}</div>
+      </div>`;
+  }).join('');
+}
+
+function setFiltreDate(d) { filtreDate = d; renderCommandes(); }
+
+function changerStatut(id, st) {
+  const c = state.commandes.find(c => c.id === id);
+  if (!c) return;
+  c.statut = st;
+  sauverState();
+  renderCommandes();
+  majCompteur();
+  toast(st === 'prete' ? '📦 Commande prête' : st === 'livre' ? '✅ Commande livrée' : 'Statut mis à jour');
+}
+
+function togglePaye(id) {
+  const c = state.commandes.find(c => c.id === id);
+  if (!c) return;
+  c.paye = !c.paye;
+  sauverState();
+  renderCommandes();
+  toast(c.paye ? '💰 Marquée payée' : 'Marquée non payée');
+}
+
+function supprimerCmd(id) {
+  if (!confirm('Supprimer cette commande ?')) return;
+  state.commandes = state.commandes.filter(c => c.id !== id);
+  sauverState();
+  renderCommandes();
+  majCompteur();
+  toast('Commande supprimée');
+}
+
+function voirDetail(id) {
+  const c = state.commandes.find(c => c.id === id);
+  if (!c) return;
+  const z = document.getElementById('modal-edit-contenu');
+  const lignes = c.lignes.map(l => `<div class="recap-ligne"><span>${escapeHtml(l.produitNom)} — ${l.qty} ${l.unite} × ${l.prixUnit.toFixed(2)} €</span><span>${(l.qty*l.prixUnit).toFixed(2)} €</span></div>`).join('');
+  z.innerHTML = `
+    <div style="margin-bottom:10px;"><strong>Client :</strong> ${escapeHtml(c.clientNom)} ${c.clientType==='pro'?'<span class="badge-pro-mini">PRO</span>':''}</div>
+    ${c.clientTel ? `<div style="margin-bottom:10px;"><strong>Tél :</strong> <a href="tel:${c.clientTel}">${c.clientTel}</a></div>` : ''}
+    <div style="margin-bottom:10px;"><strong>Retrait :</strong> ${formatDateHumaine(c.dateRetrait)}</div>
+    <div style="margin-bottom:10px;"><strong>Saisie :</strong> ${new Date(c.creeLe).toLocaleString('fr-FR')}</div>
+    <div class="recap" style="margin-top:10px;">
+      <div class="recap-titre">Détail</div>
+      ${lignes}
+      <div class="recap-total"><span>Total</span><span>${c.total.toFixed(2)} €</span></div>
+    </div>`;
+  ouvrirModal('modal-edit-cmd');
+}
+
+// ============ CLIENTS ============
+let modalClientType = 'favori';
+let modalClientEditId = null;
+
+function renderClients() {
+  const favs = state.clients.filter(c => c.type !== 'pro');
+  const pros = state.clients.filter(c => c.type === 'pro');
+  document.getElementById('zone-favoris').innerHTML = favs.length ? favs.map(renderClientCarte).join('') : '<div class="vide" style="padding:14px;">Aucun favori. Ajoute Mme Martin, M. Dupont...</div>';
+  document.getElementById('zone-pros').innerHTML = pros.length ? pros.map(renderClientCarte).join('') : '<div class="vide" style="padding:14px;">Aucun pro.</div>';
+}
+
+function renderClientCarte(c) {
+  const tel = c.tel ? `<a href="tel:${c.tel}" style="color:var(--bleu); text-decoration:none;">📞 ${c.tel}</a>` : '<span style="color:var(--gris-3); font-size:0.85rem;">— pas de numéro —</span>';
+  const adresse = c.adresse ? `<div style="font-size:0.85rem; color:var(--gris-4); margin-top:4px;">📍 ${escapeHtml(c.adresse)}</div>` : '';
+  const badge = c.type === 'pro' ? '<span class="badge-pro-mini">PRO</span>' : '';
+  return `
+    <div class="catalogue-item" style="display:block; padding:12px 14px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:1rem; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">${escapeHtml(c.nom)} ${badge}</div>
+          <div style="margin-top:4px;">${tel}</div>
+          ${adresse}
+        </div>
+        <button class="delete-btn" onclick="supprimerClient('${c.id}')">🗑️</button>
+      </div>
+    </div>`;
+}
+
+function ouvrirModalClient(type) {
+  modalClientType = type;
+  modalClientEditId = null;
+  document.getElementById('modal-client-titre').textContent = type === 'pro' ? 'Nouveau pro' : 'Nouveau client';
+  document.getElementById('modal-client-nom').value = '';
+  document.getElementById('modal-client-tel').value = '';
+  document.getElementById('modal-client-adresse').value = '';
+  document.getElementById('modal-pro-extra').style.display = type === 'pro' ? 'block' : 'none';
+  ouvrirModal('modal-client');
+  setTimeout(() => document.getElementById('modal-client-nom').focus(), 100);
+}
+
+function validerModalClient() {
+  const nom = document.getElementById('modal-client-nom').value.trim();
+  if (!nom) { toast('⚠️ Indique le nom'); return; }
+  const tel = document.getElementById('modal-client-tel').value.trim();
+  const adresse = document.getElementById('modal-client-adresse').value.trim();
+  state.clients.push({
+    id: (modalClientType === 'pro' ? 'pro_' : 'fav_') + Date.now(),
+    nom, type: modalClientType === 'pro' ? 'pro' : 'particulier',
+    tel: tel || '', adresse: adresse || ''
+  });
+  sauverState();
+  fermerModal('modal-client');
+  renderClients();
+  toast('✓ Client ajouté');
+}
+
+function supprimerClient(id) {
+  if (!confirm('Supprimer ce client ?')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  sauverState();
+  renderClients();
+}
+
+// ============ CATALOGUE ============
+function renderCatalogue() {
+  const asps = state.produits.filter(p => p.type === 'asperge');
+  const fras = state.produits.filter(p => p.type === 'fraise');
+  document.getElementById('zone-cat-asperges').innerHTML = asps.map(renderProduitCarte).join('');
+  document.getElementById('zone-cat-fraises').innerHTML = fras.length ? fras.map(renderProduitCarte).join('') : '<div class="vide" style="padding:14px;">Aucun format de fraise.</div>';
+}
+
+function renderProduitCarte(p) {
+  const icon = p.type === 'asperge' ? '🌿' : '🍓';
+  const suppr = p.type === 'fraise' ? `<button class="delete-btn" onclick="supprimerProduit('${p.id}')">🗑️</button>` : '';
+  return `
+    <div class="catalogue-item">
+      <div class="nom-cat">${icon} ${escapeHtml(p.nom)}<span class="type-mini">par ${p.unite}</span></div>
+      <div class="catalogue-prix">
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span class="prix-label">Part</span>
+          <input type="number" class="prix-input-mini" step="0.10" value="${p.prixPart}" onchange="majPrix('${p.id}','prixPart',this.value)">
+        </div>
+        <div style="display:flex; align-items:center; gap:4px;">
+          <span class="prix-label">Pro</span>
+          <input type="number" class="prix-input-mini" step="0.10" value="${p.prixPro}" onchange="majPrix('${p.id}','prixPro',this.value)">
+        </div>
+      </div>
+      ${suppr}
+    </div>`;
+}
+
+function majPrix(id, champ, val) {
+  const p = state.produits.find(p => p.id === id);
+  if (!p) return;
+  const v = parseFloat(val);
+  if (isNaN(v) || v < 0) { toast('⚠️ Prix invalide'); renderCatalogue(); return; }
+  p[champ] = v;
+  sauverState();
+  toast('✓ Prix mis à jour');
+  renderProduits();
+}
+
+function ouvrirModalProduit(type) {
+  document.getElementById('modal-prod-nom').value = '';
+  document.getElementById('modal-prod-prix-part').value = '';
+  document.getElementById('modal-prod-prix-pro').value = '';
+  ouvrirModal('modal-produit');
+  setTimeout(() => document.getElementById('modal-prod-nom').focus(), 100);
+}
+
+function validerModalProduit() {
+  const nom = document.getElementById('modal-prod-nom').value.trim();
+  const pp = parseFloat(document.getElementById('modal-prod-prix-part').value);
+  const pr = parseFloat(document.getElementById('modal-prod-prix-pro').value);
+  if (!nom) { toast('⚠️ Indique le nom'); return; }
+  if (isNaN(pp) || isNaN(pr)) { toast('⚠️ Prix manquants'); return; }
+  state.produits.push({
+    id: 'fra_' + Date.now(),
+    type: 'fraise',
+    nom, unite: 'pc',
+    prixPart: pp, prixPro: pr,
+  });
+  sauverState();
+  fermerModal('modal-produit');
+  renderCatalogue();
+  toast('✓ Produit ajouté');
+}
+
+function supprimerProduit(id) {
+  if (!confirm('Supprimer ce produit ?')) return;
+  state.produits = state.produits.filter(p => p.id !== id);
+  sauverState();
+  renderCatalogue();
+  renderProduits();
+}
+
+// ============ EXPORT / IMPORT / RESET ============
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'commandes_export_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('✓ Export téléchargé');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.produits || !data.clients) throw new Error('Format invalide');
+        if (!confirm('Remplacer toutes les données par cet import ?')) return;
+        state = data;
+        if (!state.commandes) state.commandes = [];
+        sauverState();
+        toast('✓ Données importées');
+        location.reload();
+      } catch (err) { toast('⚠️ Fichier invalide'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function resetData() {
+  if (!confirm('⚠️ Effacer TOUTES les données (commandes, clients, prix) ?')) return;
+  if (!confirm('Vraiment ? Cette action est irréversible.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = JSON.parse(JSON.stringify(defaultState));
+  brouillon = { clientId: null, clientNom: null, clientType: 'particulier', dateRetrait: null, lignes: {} };
+  sauverState();
+  location.reload();
+}
+
+// ============ MODALES ============
+function ouvrirModal(id) { document.getElementById(id).classList.add('actif'); }
+function fermerModal(id) { document.getElementById(id).classList.remove('actif'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('actif'); });
+});
+
+// ============ TOAST ============
+let toastTimer = null;
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (t) t.remove();
+  t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 2200);
+}
+
+// ============ COMPTEUR COMMANDES EN COURS ============
+function majCompteur() {
+  const n = state.commandes.filter(c => c.statut !== 'livre').length;
+  const c = document.getElementById('compteur-cmd');
+  if (n > 0) { c.style.display = 'block'; c.textContent = n; }
+  else c.style.display = 'none';
+}
+
+// ============ HELPERS ============
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatDateHumaine(iso) {
+  if (!iso) return '?';
+  const d = new Date(iso + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / 86400000);
+  const jours = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  const mois = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  let prefix = '';
+  if (diff === 0) prefix = "Aujourd'hui • ";
+  else if (diff === 1) prefix = 'Demain • ';
+  else if (diff === -1) prefix = 'Hier • ';
+  return prefix + jours[d.getDay()] + ' ' + d.getDate() + ' ' + mois[d.getMonth()];
+}
+
+function formatDateCourte(iso) {
+  if (!iso) return '?';
+  const d = new Date(iso + 'T00:00:00');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.round((d - today) / 86400000);
+  if (diff === 0) return "Auj.";
+  if (diff === 1) return 'Demain';
+  if (diff === -1) return 'Hier';
+  return d.getDate() + '/' + (d.getMonth()+1);
+}
+
+// ============ INIT ============
+function init() {
+  // Restaure brouillon
+  if (state.brouillon) brouillon = state.brouillon;
+  if (brouillon.dateRetrait) document.getElementById('date-retrait').value = brouillon.dateRetrait;
+  // Si un nom libre était en cours (pas de clientId), le restaurer dans le champ
+  if (!brouillon.clientId && brouillon.clientNom) {
+    document.getElementById('nouveau-nom').value = brouillon.clientNom;
+  }
+  renderChipsClients();
+  renderProduits();
+  renderRecap();
+  afficherClientChoisi();
+  majCompteur();
+}
+init();
+</script>
+</body>
+</html>
